@@ -211,7 +211,10 @@ export type BushComponent = {
 	ID: string,
 	Type: Type,
 	EncounterService: EncounterService,
-	Extend: (self: BushComponent, id: "ZoneComponent") -> BushComponent,
+	OnEnter: (self: BushComponent, callback: callbackZone) -> (),
+	OnExit: (self: BushComponent, callback: callbackZone) -> (),
+	ObserverPlayersInPart: (self: BushComponent, config: PlayerZoneConfig) -> any,
+	Extend: (self: BushComponent, id: "ZoneComponent" | "PlayerZoneComponent" | "RegionComponent") -> BushComponent,
 	Import: ComponentImportFn,
 	OnInit: (self: BushComponent, cb: (self: BushComponent) -> ()) -> BushComponent,
 	OnStart: (self: BushComponent, cb: (self: BushComponent) -> ()) -> BushComponent,
@@ -238,7 +241,10 @@ export type ZoneComponent = {
 	ID: string,
 	Type: Type,
 	ZoneService: ZoneService,
-	Extend: (self: ZoneComponent, id: "BushComponent") -> ZoneComponent,
+	OnEnter: (self: ZoneComponent, callback: callbackZone) -> (),
+	OnExit: (self: ZoneComponent, callback: callbackZone) -> (),
+	ObserverPlayersInPart: (self: ZoneComponent, config: PlayerZoneConfig) -> any,
+	Extend: (self: ZoneComponent, id: "BushComponent" | "PlayerZoneComponent" | "RegionComponent") -> ZoneComponent,
 	Import: ComponentImportFn,
 	OnInit: (self: ZoneComponent, cb: (self: ZoneComponent) -> ()) -> ZoneComponent,
 	OnStart: (self: ZoneComponent, cb: (self: ZoneComponent) -> ()) -> ZoneComponent,
@@ -465,7 +471,7 @@ export type ProfileService = {
 	OnCharacterAdded: (self: ProfileService, callback: (Character: R6, Player: Player) -> ()) -> (),
 	OnCharacterRemoved: (self: ProfileService, callback: (Character: R6, Player: Player) -> ()) -> (),
 	_setupProfile: (self: ProfileService, Player: Player) -> any,
-	Set: (self: ProfileService, Player: Player, Key: DataTemplateKey, value: any) -> any,
+	Set: (self: ProfileService, Player: Player, Key: DataTemplateKey, value: any) -> any | nil,
 	ReplicateKey: (self: ProfileService, Player: Player, Key: DataTemplateKey) -> (),
 	Replicate: (self: ProfileService, Player: Player) -> any,
 	GetData: (self: ProfileService, Player: Player) -> DataTemplate?,
@@ -529,6 +535,64 @@ export type ZoneService = {
 	Attributes: { [string]: any },
 }
 
+export type PlayerZoneComponent = {
+	ID: string,
+	Type: Type,
+	OnEnter: (self: PlayerZoneComponent, callback: callbackZone) -> (),
+	OnExit: (self: PlayerZoneComponent, callback: callbackZone) -> (),
+	ObserverPlayersInPart: (self: PlayerZoneComponent, config: PlayerZoneConfig) -> any,
+	Extend: (self: PlayerZoneComponent, id: "BushComponent" | "ZoneComponent" | "RegionComponent") -> PlayerZoneComponent,
+	Import: ComponentImportFn,
+	OnInit: (self: PlayerZoneComponent, cb: (self: PlayerZoneComponent) -> ()) -> PlayerZoneComponent,
+	OnStart: (self: PlayerZoneComponent, cb: (self: PlayerZoneComponent) -> ()) -> PlayerZoneComponent,
+	OnSimulation: (self: PlayerZoneComponent, cb: (self: PlayerZoneComponent) -> (), frequency: Enum.StepFrequency?, priority: number?) -> PlayerZoneComponent,
+	OnDestroy: (self: PlayerZoneComponent, cb: (self: PlayerZoneComponent) -> ()) -> PlayerZoneComponent,
+	Tag: (self: PlayerZoneComponent, tag: string) -> PlayerZoneComponent,
+	ClassName: (self: PlayerZoneComponent, className: string) -> PlayerZoneComponent,
+	AttributeDefaults: (self: PlayerZoneComponent, schema: { [string]: any }) -> PlayerZoneComponent,
+	Children: (self: PlayerZoneComponent, children: { string }) -> PlayerZoneComponent,
+	GetAllComponents: (self: PlayerZoneComponent, id: string) -> any,
+	GetComponent: (self: PlayerZoneComponent, instance: Instance, id: string) -> any,
+	_doCleanup: (self: PlayerZoneComponent) -> (),
+	New: (self: PlayerZoneComponent, ID: string, Type: Type) -> PlayerZoneComponent,
+	Cleanup: <T>(self: any, task: T) -> T,
+	Network: Network,
+	Promise: Promise,
+	GlobalClock: GlobalClock,
+	Signal: Signal,
+	Attributes: { [string]: any },
+	Instance: Instance,
+}
+
+export type RegionComponent = {
+	ID: string,
+	Type: Type,
+	OnEnter: (self: RegionComponent, callback: callbackZone) -> (),
+	OnExit: (self: RegionComponent, callback: callbackZone) -> (),
+	ObserverPlayersInPart: (self: RegionComponent, config: PlayerZoneConfig) -> any,
+	Extend: (self: RegionComponent, id: "BushComponent" | "ZoneComponent" | "PlayerZoneComponent") -> RegionComponent,
+	Import: ComponentImportFn,
+	OnInit: (self: RegionComponent, cb: (self: RegionComponent) -> ()) -> RegionComponent,
+	OnStart: (self: RegionComponent, cb: (self: RegionComponent) -> ()) -> RegionComponent,
+	OnSimulation: (self: RegionComponent, cb: (self: RegionComponent) -> (), frequency: Enum.StepFrequency?, priority: number?) -> RegionComponent,
+	OnDestroy: (self: RegionComponent, cb: (self: RegionComponent) -> ()) -> RegionComponent,
+	Tag: (self: RegionComponent, tag: string) -> RegionComponent,
+	ClassName: (self: RegionComponent, className: string) -> RegionComponent,
+	AttributeDefaults: (self: RegionComponent, schema: { [string]: any }) -> RegionComponent,
+	Children: (self: RegionComponent, children: { string }) -> RegionComponent,
+	GetAllComponents: (self: RegionComponent, id: string) -> any,
+	GetComponent: (self: RegionComponent, instance: Instance, id: string) -> any,
+	_doCleanup: (self: RegionComponent) -> (),
+	New: (self: RegionComponent, ID: string, Type: Type) -> RegionComponent,
+	Cleanup: <T>(self: any, task: T) -> T,
+	Network: Network,
+	Promise: Promise,
+	GlobalClock: GlobalClock,
+	Signal: Signal,
+	Attributes: { [string]: any },
+	Instance: Instance,
+}
+
 --> IMPORT FUNCTIONS
 
 export type ServiceImportFn =
@@ -580,7 +644,9 @@ export type ControllerExtendFn =
 
 export type ComponentExtendFn =
 	((self: any, id: "BushComponent") -> BushComponent) &
-	((self: any, id: "ZoneComponent") -> ZoneComponent)
+	((self: any, id: "ZoneComponent") -> ZoneComponent) &
+	((self: any, id: "PlayerZoneComponent") -> PlayerZoneComponent) &
+	((self: any, id: "RegionComponent") -> RegionComponent)
 
 --> MODUX OVERLOADS
 export type ServiceFn =
@@ -602,7 +668,9 @@ export type ControllerFn =
 
 export type ComponentFn =
 	((id: "BushComponent", mode: Mode?) -> BushComponent) &
-	((id: "ZoneComponent", mode: Mode?) -> ZoneComponent)
+	((id: "ZoneComponent", mode: Mode?) -> ZoneComponent) &
+	((id: "PlayerZoneComponent", mode: Mode?) -> PlayerZoneComponent) &
+	((id: "RegionComponent", mode: Mode?) -> RegionComponent)
 
 -- END AUTO-GENERATED
 
