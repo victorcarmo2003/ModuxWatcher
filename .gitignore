@@ -8,3 +8,16 @@
 /*.rbxl.lock
 
 sourcemap.json
+node_modules/
+__pycache__/
+.venv/
+venv/
+*.log
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+.ROBLOSECURITY*
+*cookie*
